@@ -1,0 +1,581 @@
+
+    MONGODB UNIT 5 - COMMON QUERIES (CONCEPT-WISE)
+    ================================================
+
+    Collection used: db.emp_master
+
+    Common fields:
+    EMPNO = Employee Number
+    ENAME = Employee Name
+    JOB = Designation
+    SAL = Salary
+    DEPTNO = Department Number
+    SKILLS = Array of Skills
+
+    ------------------------------------------------
+    1. DATABASE COMMANDS
+    ------------------------------------------------
+
+    1. Display all databases
+    show dbs
+
+    2. Create or switch database
+    use mydb
+
+    3. Display current database
+    db
+
+    4. Delete current database
+    db.dropDatabase()
+
+
+    ------------------------------------------------
+    2. CREATING A COLLECTION
+    ------------------------------------------------
+
+    5. Create a collection
+    db.createCollection("emp")
+
+    6. Create a capped collection
+    db.createCollection("logs", {
+        capped: true,
+        size: 100000,
+        max: 500
+    })
+
+
+    ------------------------------------------------
+    3. COLLECTION OPERATIONS
+    ------------------------------------------------
+
+    7. Display all collections
+    show collections
+
+    8. Rename a collection
+    db.emp.renameCollection("employees")
+
+    9. Copy a collection
+    db.emp.copyTo("emp_backup")
+
+    10. Delete a collection
+    db.emp.drop()
+
+    11. Display collection statistics
+    db.emp.stats()
+
+
+    ------------------------------------------------
+    4. CRUD OPERATIONS
+    ------------------------------------------------
+
+    12. Insert one document
+    db.emp_master.insertOne({
+        EMPNO: 101,
+        ENAME: "RAHUL",
+        JOB: "MANAGER",
+        SAL: 50000,
+        DEPTNO: 10
+    })
+
+    13. Insert multiple documents
+    db.emp_master.insertMany([
+        {
+            EMPNO: 102,
+            ENAME: "AMIT",
+            JOB: "CLERK",
+            SAL: 15000,
+            DEPTNO: 20,
+            SKILLS: ["DANCING", "SPORTS"]
+        },
+        {
+            EMPNO: 103,
+            ENAME: "NEHA",
+            JOB: "ANALYST",
+            SAL: 30000,
+            DEPTNO: 30,
+            SKILLS: ["READING", "TRAVELLING"]
+        },
+        {
+            EMPNO: 104,
+            ENAME: "RAJ",
+            JOB: "MANAGER",
+            SAL: 40000,
+            DEPTNO: 20,
+            SKILLS: ["READING", "SPORTS"]
+        }
+    ])
+
+    14. Display all documents
+    db.emp_master.find()
+
+    15. Display one matching document
+    db.emp_master.findOne({ENAME: "RAHUL"})
+
+    16. Display documents in readable format
+    db.emp_master.find().pretty()
+
+    17. Update one document
+    db.emp_master.updateOne(
+        {EMPNO: 101},
+        {$set: {JOB: "CEO"}}
+    )
+
+    18. Update multiple documents
+    db.emp_master.updateMany(
+        {DEPTNO: 20},
+        {$inc: {SAL: 2000}}
+    )
+
+    19. Replace an entire document
+    db.emp_master.replaceOne(
+        {EMPNO: 101},
+        {
+            EMPNO: 101,
+            ENAME: "RAHUL",
+            JOB: "DIRECTOR",
+            SAL: 60000
+        }
+    )
+
+    20. Delete one document
+    db.emp_master.deleteOne({EMPNO: 101})
+
+    21. Delete multiple documents
+    db.emp_master.deleteMany({DEPTNO: 20})
+
+
+    ------------------------------------------------
+    5. COMPARISON OPERATORS
+    ------------------------------------------------
+
+    $eq  = Equal to
+    $ne  = Not equal to
+    $gt  = Greater than
+    $gte = Greater than or equal to
+    $lt  = Less than
+    $lte = Less than or equal to
+
+    22. Salary equal to 25000
+    db.emp_master.find({SAL: {$eq: 25000}})
+
+    23. Salary not equal to 25000
+    db.emp_master.find({SAL: {$ne: 25000}})
+
+    24. Salary greater than 30000
+    db.emp_master.find({SAL: {$gt: 30000}})
+
+    25. Salary greater than or equal to 30000
+    db.emp_master.find({SAL: {$gte: 30000}})
+
+    26. Salary less than 30000
+    db.emp_master.find({SAL: {$lt: 30000}})
+
+    27. Salary between 10000 and 30000
+    db.emp_master.find({
+        SAL: {$gte: 10000, $lte: 30000}
+    })
+
+
+    ------------------------------------------------
+    6. LOGICAL OPERATORS
+    ------------------------------------------------
+
+    $and = All conditions must be true
+    $or  = At least one condition must be true
+    $not = Negates a condition
+    $nor = All conditions must be false
+
+    28. Salary greater than 20000 AND less than 50000
+    db.emp_master.find({
+        $and: [
+            {SAL: {$gt: 20000}},
+            {SAL: {$lt: 50000}}
+        ]
+    })
+
+    29. Department 10 OR 20
+    db.emp_master.find({
+        $or: [
+            {DEPTNO: 10},
+            {DEPTNO: 20}
+        ]
+    })
+
+    30. Salary is NOT greater than 30000
+    db.emp_master.find({
+        SAL: {$not: {$gt: 30000}}
+    })
+
+    31. Neither department 10 nor department 20
+    db.emp_master.find({
+        $nor: [
+            {DEPTNO: 10},
+            {DEPTNO: 20}
+        ]
+    })
+
+
+    ------------------------------------------------
+    7. OTHER QUERY OPERATORS
+    ------------------------------------------------
+
+    32. Department is 10, 20 or 30
+    db.emp_master.find({
+        DEPTNO: {$in: [10, 20, 30]}
+    })
+
+    33. Department is not 10 or 20
+    db.emp_master.find({
+        DEPTNO: {$nin: [10, 20]}
+    })
+
+    34. Employee name starts with S
+    db.emp_master.find({ENAME: /^S/})
+
+    35. Name contains A (case-insensitive)
+    db.emp_master.find({ENAME: /A/i})
+
+    36. SAL field exists
+    db.emp_master.find({SAL: {$exists: true}})
+
+    37. SAL field does not exist
+    db.emp_master.find({SAL: {$exists: false}})
+
+    38. JOB is null or missing
+    db.emp_master.find({JOB: null})
+
+    39. SAL has integer data type
+    db.emp_master.find({SAL: {$type: "int"}})
+
+
+    ------------------------------------------------
+    8. ARRAY QUERIES
+    ------------------------------------------------
+
+    40. Employees having SPORTS in skills
+    db.emp_master.find({SKILLS: "SPORTS"})
+
+    41. Employees having SPORTS or READING
+    db.emp_master.find({
+        SKILLS: {$in: ["SPORTS", "READING"]}
+    })
+
+    42. Employees having both SPORTS and READING
+    db.emp_master.find({
+        SKILLS: {$all: ["SPORTS", "READING"]}
+    })
+
+    43. SKILLS array has exactly two elements
+    db.emp_master.find({SKILLS: {$size: 2}})
+
+    44. First array element is DANCING
+    db.emp_master.find({"SKILLS.0": "DANCING"})
+
+
+    ------------------------------------------------
+    9. FIELD UPDATE OPERATORS
+    ------------------------------------------------
+
+    $set      = Add or change a field
+    $unset    = Remove a field
+    $inc      = Increase or decrease a number
+    $rename   = Rename a field
+    $push     = Add an element to an array
+    $pull     = Remove matching array elements
+    $addToSet = Add an element only if not already present
+    $mul      = Multiply a numeric field
+
+    45. Change employee salary
+    db.emp_master.updateOne(
+        {EMPNO: 102},
+        {$set: {SAL: 25000}}
+    )
+
+    46. Remove JOB field
+    db.emp_master.updateOne(
+        {EMPNO: 102},
+        {$unset: {JOB: ""}}
+    )
+
+    47. Increase salary by 2000
+    db.emp_master.updateMany(
+        {},
+        {$inc: {SAL: 2000}}
+    )
+
+    48. Rename ENAME field to NAME
+    db.emp_master.updateMany(
+        {},
+        {$rename: {ENAME: "NAME"}}
+    )
+
+    49. Add a skill to array
+    db.emp_master.updateOne(
+        {EMPNO: 102},
+        {$push: {SKILLS: "CODING"}}
+    )
+
+    50. Remove a skill from array
+    db.emp_master.updateOne(
+        {EMPNO: 102},
+        {$pull: {SKILLS: "DANCING"}}
+    )
+
+    51. Add a skill only if it does not exist
+    db.emp_master.updateOne(
+        {EMPNO: 102},
+        {$addToSet: {SKILLS: "READING"}}
+    )
+
+    52. Multiply salary by 2
+    db.emp_master.updateMany(
+        {},
+        {$mul: {SAL: 2}}
+    )
+
+
+    ------------------------------------------------
+    10. ADVANCED QUERIES
+    ------------------------------------------------
+
+    53. Display only employee name and salary
+    db.emp_master.find(
+        {},
+        {ENAME: 1, SAL: 1, _id: 0}
+    )
+
+    54. Sort salary in ascending order
+    db.emp_master.find().sort({SAL: 1})
+
+    55. Sort salary in descending order
+    db.emp_master.find().sort({SAL: -1})
+
+    56. Display top 5 highest-paid employees
+    db.emp_master.find().sort({SAL: -1}).limit(5)
+
+    57. Skip first 5 employees
+    db.emp_master.find().skip(5)
+
+    58. Display next 5 employees after skipping 5
+    db.emp_master.find().skip(5).limit(5)
+
+    59. Count total employees
+    db.emp_master.countDocuments()
+
+    60. Count employees in department 20
+    db.emp_master.countDocuments({DEPTNO: 20})
+
+    61. Display unique department numbers
+    db.emp_master.distinct("DEPTNO")
+
+
+    ------------------------------------------------
+    11. INDEXING
+    ------------------------------------------------
+
+    62. Create index on employee name
+    db.emp_master.createIndex({ENAME: 1})
+
+    63. Create descending index on salary
+    db.emp_master.createIndex({SAL: -1})
+
+    64. Create compound index
+    db.emp_master.createIndex({DEPTNO: 1, SAL: -1})
+
+    65. Create unique index
+    db.emp_master.createIndex(
+        {EMPNO: 1},
+        {unique: true}
+    )
+
+    66. Display all indexes
+    db.emp_master.getIndexes()
+
+    67. Delete an index
+    db.emp_master.dropIndex("ENAME_1")
+
+    68. Explain query execution
+    db.emp_master.find({DEPTNO: 20}).explain("executionStats")
+
+
+    ------------------------------------------------
+    12. AGGREGATION PIPELINE
+    ------------------------------------------------
+
+    69. Count employees department-wise
+    db.emp_master.aggregate([
+        {
+            $group: {
+                _id: "$DEPTNO",
+                count: {$sum: 1}
+            }
+        }
+    ])
+
+    70. Calculate total salary department-wise
+    db.emp_master.aggregate([
+        {
+            $group: {
+                _id: "$DEPTNO",
+                totalSalary: {$sum: "$SAL"}
+            }
+        }
+    ])
+
+    71. Calculate average salary department-wise
+    db.emp_master.aggregate([
+        {
+            $group: {
+                _id: "$DEPTNO",
+                avgSalary: {$avg: "$SAL"}
+            }
+        }
+    ])
+
+    72. Find maximum salary in each department
+    db.emp_master.aggregate([
+        {
+            $group: {
+                _id: "$DEPTNO",
+                maxSalary: {$max: "$SAL"}
+            }
+        }
+    ])
+
+    73. Find minimum salary in each department
+    db.emp_master.aggregate([
+        {
+            $group: {
+                _id: "$DEPTNO",
+                minSalary: {$min: "$SAL"}
+            }
+        }
+    ])
+
+    74. Departments having total salary greater than 50000
+    db.emp_master.aggregate([
+        {
+            $group: {
+                _id: "$DEPTNO",
+                totalSalary: {$sum: "$SAL"}
+            }
+        },
+        {
+            $match: {
+                totalSalary: {$gt: 50000}
+            }
+        }
+    ])
+
+    75. Calculate annual salary of each employee
+    db.emp_master.aggregate([
+        {
+            $project: {
+                ENAME: 1,
+                annualSalary: {$multiply: ["$SAL", 12]}
+            }
+        }
+    ])
+
+    76. Display highest-paid 5 employees using aggregation
+    db.emp_master.aggregate([
+        {$sort: {SAL: -1}},
+        {$limit: 5}
+    ])
+
+    77. Department-wise average salary in descending order
+    db.emp_master.aggregate([
+        {
+            $group: {
+                _id: "$DEPTNO",
+                avgSalary: {$avg: "$SAL"}
+            }
+        },
+        {$sort: {avgSalary: -1}}
+    ])
+
+    78. Separate array elements using $unwind
+    db.emp_master.aggregate([
+        {$unwind: "$SKILLS"}
+    ])
+
+    79. Count employees having each skill
+    db.emp_master.aggregate([
+        {$unwind: "$SKILLS"},
+        {
+            $group: {
+                _id: "$SKILLS",
+                count: {$sum: 1}
+            }
+        }
+    ])
+
+    80. Display employee name and salary using $project
+    db.emp_master.aggregate([
+        {
+            $project: {
+                _id: 0,
+                ENAME: 1,
+                SAL: 1
+            }
+        }
+    ])
+
+
+    ------------------------------------------------
+    13. BACKUP AND RESTORE
+    ------------------------------------------------
+
+    Run these commands in Windows Command Prompt or terminal, not inside MongoDB shell.
+
+    81. Backup one database
+    mongodump --db mydb --out D:\backup
+
+    82. Backup one collection
+    mongodump --db mydb --collection emp_master --out D:\backup
+
+    83. Restore a database
+    mongorestore --db mydb D:\backup\mydb
+
+    84. Backup with compression
+    mongodump --db mydb --gzip --out D:\backup
+
+
+    ------------------------------------------------
+    MOST IMPORTANT CONCEPTS FOR PRACTICAL EXAM
+    ------------------------------------------------
+
+    1. CRUD:
+       insertOne(), insertMany(), find(), updateOne(), deleteOne()
+
+    2. Comparison operators:
+       $gt, $gte, $lt, $lte, $ne, $eq
+
+    3. Logical operators:
+       $and, $or, $not, $nor
+
+    4. Array queries:
+       $in, $all, $size, $push, $pull
+
+    5. Field updates:
+       $set, $unset, $inc, $rename
+
+    6. Advanced queries:
+       sort(), limit(), skip(), distinct()
+
+    7. Aggregation:
+       $match, $group, $sum, $avg, $max, $min
+
+    8. Indexing:
+       createIndex(), getIndexes(), dropIndex()
+
+    9. Database operations:
+       show dbs, use, dropDatabase()
+
+    10. Backup and restore:
+        mongodump, mongorestore
+
+    EXAM TIP:
+    Learn the query structure, not only the examples. If the examiner changes
+    SAL to PRICE or DEPTNO to CATEGORY, write the same query by changing the
+    field and collection names.

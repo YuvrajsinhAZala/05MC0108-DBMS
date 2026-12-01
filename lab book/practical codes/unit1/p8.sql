@@ -1,0 +1,24 @@
+SET SERVEROUTPUT ON
+SET VERIFY OFF
+SET FEEDBACK OFF
+
+DECLARE
+    e_id EMP.EID%TYPE;
+
+BEGIN
+
+    e_id := &EID;
+
+    DELETE FROM EMP
+    WHERE EID = e_id;
+
+    COMMIT;
+
+    DBMS_OUTPUT.PUT_LINE('Record deleted successfully.');
+
+END;
+/
+
+SET SERVEROUTPUT OFF
+SET VERIFY ON
+SET FEEDBACK ON
